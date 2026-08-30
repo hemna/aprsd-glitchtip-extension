@@ -109,9 +109,9 @@ Development
 -----------
 
 Changes are developed on branches and submitted through pull requests to the
-Forgejo repository:
+public GitHub repository:
 
-https://git.hemna.com/hemna/aprsd-glitchtip-extension
+https://github.com/hemna/aprsd-glitchtip-extension
 
 License
 -------
