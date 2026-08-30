@@ -1,3 +1,1 @@
-aprsd>=4.0.0
-oslo.config
 sentry-sdk
