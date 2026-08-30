@@ -11,6 +11,24 @@ extension_opts = [
         default=True,
         help="Enable the extension?",
     ),
+    cfg.StrOpt(
+        "dsn",
+        default=None,
+        secret=True,
+        help="GlitchTip/Sentry DSN. APRSD_GLITCHTIP_DSN is also supported.",
+    ),
+    cfg.StrOpt(
+        "environment",
+        default="production",
+        help="Deployment environment attached to GlitchTip events.",
+    ),
+    cfg.FloatOpt(
+        "traces_sample_rate",
+        default=0.01,
+        min=0.0,
+        max=1.0,
+        help="Fraction of transactions to trace.",
+    ),
 ]
 
 ALL_OPTS = extension_opts
