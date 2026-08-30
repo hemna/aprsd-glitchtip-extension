@@ -20,8 +20,6 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
 ]
 dependencies = [
-    "aprsd>=4.0.0",
-    "oslo.config",
     "sentry-sdk",
 ]
 
