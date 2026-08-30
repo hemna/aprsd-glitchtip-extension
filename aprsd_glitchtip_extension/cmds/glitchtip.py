@@ -1,23 +1,26 @@
-import click
 import datetime
 import logging
 import signal
 import sys
 import time
-from oslo_config import cfg
 
 import aprsd
-from aprsd import cli_helper
+import click
+from aprsd import cli_helper, packets
 from aprsd import threads as aprsd_threads
-from aprsd import packets, client
 from aprsd.client import client_factory
-from aprsd.threads import stats as stats_thread
 from aprsd.threads import keepalive
+from aprsd.threads import stats as stats_thread
+from oslo_config import cfg
 
 import aprsd_glitchtip_extension
+
 # Import the extension's configuration options
-from aprsd_glitchtip_extension import conf  # noqa
-from aprsd_glitchtip_extension import cmds, utils  # noqa
+from aprsd_glitchtip_extension import (  # noqa
+    cmds,
+    conf,  # noqa
+    utils,
+)
 
 CONF = cfg.CONF
 LOG = logging.getLogger("APRSD")
@@ -31,9 +34,7 @@ def signal_handler(sig, frame):
     aprsd_threads.APRSDThreadList().stop_all()
     if "subprocess" not in str(frame):
         LOG.info(
-            "Ctrl+C, Sending all threads exit! Can take up to 10 seconds {}".format(
-                datetime.datetime.now(),
-            ),
+            f"Ctrl+C, Sending all threads exit! Can take up to 10 seconds {datetime.datetime.now()}",
         )
         time.sleep(1.5)
         packets.PacketTrack().save()
@@ -81,8 +82,7 @@ def glitchtip(ctx):
         msg = f"Login Failure: {aprs_client.login_failure}"
         LOG.error(msg)
         print(msg)
-        sys.exit(-1) 
-    
+        sys.exit(-1)
 
     # Try and load saved MsgTrack list
     LOG.debug("Loading saved objects.")

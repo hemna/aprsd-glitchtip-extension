@@ -1,6 +1,5 @@
 from oslo_config import cfg
 
-
 extension_group = cfg.OptGroup(
     name="aprsd_glitchtip_extension",
     title="APRSD glitchtip extension settings",
