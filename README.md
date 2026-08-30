@@ -1,85 +1,119 @@
 APRSD GlitchTip Extension
-=========================
+==========================
 
 [![PyPI](https://img.shields.io/pypi/v/aprsd-glitchtip-extension.svg)](https://pypi.org/project/aprsd-glitchtip-extension/)
-[![Status](https://img.shields.io/pypi/status/aprsd-glitchtip-extension.svg)](https://pypi.org/project/aprsd-glitchtip-extension/)
 [![Python Version](https://img.shields.io/pypi/pyversions/aprsd-glitchtip-extension)](https://pypi.org/project/aprsd-glitchtip-extension)
 [![License](https://img.shields.io/pypi/l/aprsd-glitchtip-extension)](https://opensource.org/licenses/Apache Software License 2.0)
-
-[![Read the documentation at https://aprsd-glitchtip-extension.readthedocs.io/](https://img.shields.io/readthedocs/aprsd-glitchtip-extension/latest.svg?label=Read%20the%20Docs)](https://aprsd-glitchtip-extension.readthedocs.io/)
-[![Tests](https://github.com/hemna/aprsd-glitchtip-extension/workflows/Tests/badge.svg)](https://github.com/hemna/aprsd-glitchtip-extension/actions?workflow=Tests)
-[![Codecov](https://codecov.io/gh/hemna/aprsd-glitchtip-extension/branch/main/graph/badge.svg)](https://codecov.io/gh/hemna/aprsd-glitchtip-extension)
-
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
 
----
+APRSD extension that initializes the Sentry Python SDK for GlitchTip error
+reporting. The extension loads through APRSD's `aprsd.extension` entry-point
+group and does not require APRSD as a Python package dependency; the APRSD
+runtime provides APRSD itself.
 
-> [!WARNING]
-> Legal operation of this software requires an amateur radio license and a valid call sign.
-
-> [!NOTE]
-> Star this repo to follow our progress! This code is under active development, and contributions are both welcomed and appreciated. See [CONTRIBUTING.md](<https://github.com/craigerl/aprsd/blob/master/CONTRIBUTING.md>) for details.
-
-# Features
+Features
+--------
 
 - Initializes the Sentry SDK when APRSD imports the extension entry point.
 - Sends APRSD `ERROR` and `EXCEPTION` log records to GlitchTip.
 - Captures uncaught main-thread and background-thread exceptions.
-- Supports deployment environment and release metadata.
+- Supports deployment environment, release, and trace sampling metadata.
+- Does not prevent APRSD from starting when no DSN is configured.
 
-# Requirements
+Requirements
+------------
 
-- APRSD 4.0 or newer.
+- APRSD 4.0 or newer in the runtime environment.
+- Python 3.11 or newer.
 - A GlitchTip project DSN.
 
-# Configuration
+Installation
+------------
 
-Install the extension into the same environment as APRSD, then enable the
-`glitchtip` entry point by installing the package. Configure the DSN through an
-environment variable before starting APRSD:
+For a normal APRSD installation, install the extension into the same Python
+environment as APRSD:
 
-```shell
+```console
+pip install aprsd-glitchtip-extension
+```
+
+The container deployment can install the package directly from the GitHub
+mirror through `APRSD_EXTENSIONS`:
+
+```yaml
+environment:
+  APRSD_EXTENSIONS: >-
+    git+https://github.com/hemna/aprsd-irc-extension.git,
+    git+https://github.com/hemna/aprsd-glitchtip-extension.git
+```
+
+Configuration
+-------------
+
+Configure the DSN before starting APRSD. The extension accepts
+`APRSD_GLITCHTIP_DSN`, `GLITCHTIP_DSN`, and `SENTRY_DSN`, in that order:
+
+```console
 export APRSD_GLITCHTIP_DSN='https://public-key@glitchtip.example/7'
 export APRSD_GLITCHTIP_ENABLED=true
 export SENTRY_ENVIRONMENT=production
-export SENTRY_RELEASE='aprsd@4.2.4'
+export SENTRY_RELEASE='aprsd@5.0.0'
 export APRSD_GLITCHTIP_TRACES_SAMPLE_RATE=0.01
 ```
 
-`GLITCHTIP_DSN` and `SENTRY_DSN` are accepted as DSN fallbacks. If no DSN is
-configured, the extension logs that instrumentation is disabled and APRSD
-continues starting.
+Supported environment variables:
 
-# Installation
+| Variable | Default | Description |
+| --- | --- | --- |
+| `APRSD_GLITCHTIP_ENABLED` | `true` | Enable or disable initialization |
+| `APRSD_GLITCHTIP_DSN` | unset | Preferred GlitchTip/Sentry DSN |
+| `GLITCHTIP_DSN` | unset | DSN fallback |
+| `SENTRY_DSN` | unset | Sentry-compatible DSN fallback |
+| `SENTRY_ENVIRONMENT` | unset | Environment attached to events |
+| `SENTRY_RELEASE` | unset | Release attached to events |
+| `APRSD_GLITCHTIP_TRACES_SAMPLE_RATE` | `0.01` | Transaction trace sampling fraction |
 
-You can install *APRSD GlitchTip Extension* via
-[pip](https://pip.pypa.io/) from [PyPI](https://pypi.org/):
+If no DSN is configured, the extension logs `GlitchTip DSN is not configured`
+and returns without initializing the SDK. This permits APRSD to run without
+GlitchTip reporting.
 
-``` console
-$ pip install aprsd-glitchtip-extension
+Oslo configuration
+------------------
+
+The extension also exports the `aprsd_glitchtip_extension` oslo.config group
+for APRSD configuration discovery:
+
+- `enabled`: Boolean, default `true`.
+- `dsn`: Secret string option, default unset.
+- `environment`: String, default `production`.
+- `traces_sample_rate`: Float from `0.0` to `1.0`, default `0.01`.
+
+The current initialization path reads environment variables. The oslo.config
+options are exported for configuration discovery and future APRSD configuration
+integration.
+
+Verification
+------------
+
+Run the project checks with uv:
+
+```console
+uv sync --extra dev
+uv run pytest -q
+uv run ruff check aprsd_glitchtip_extension tests
+uv run ruff format --check aprsd_glitchtip_extension tests
+uv build
 ```
 
-# Usage
+Development
+-----------
 
-Please see the [Command-line Reference](https://aprsd-glitchtip-extension.readthedocs.io/en/latest/usage.html)
-for details.
+Changes are developed on branches and submitted through pull requests to the
+Forgejo repository:
 
-# Contributing
+https://git.hemna.com/hemna/aprsd-glitchtip-extension
 
-Contributions are very welcome. To learn more, see the [Contributor
-Guide](CONTRIBUTING.rst).
+License
+-------
 
-# License
-
-Distributed under the terms of the
-[Apache Software License 2.0 license](https://opensource.org/licenses/Apache Software License 2.0), *APRSD GlitchTip Extension* is free and open source software.
-
-# Issues
-
-If you encounter any problems, please [file an issue](https://github.com/hemna/aprsd-glitchtip-extension/issues)
-along with a detailed description.
-
-# Credits
-
-This project was generated from [@hemna](https://github.com/hemna)\'s
-[APRSD Extension Python Cookiecutter]() template.
+Distributed under the terms of the Apache Software License 2.0.
