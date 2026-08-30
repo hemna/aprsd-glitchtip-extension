@@ -1,4 +1,4 @@
-APRSD GlitchTip Extension 
+APRSD GlitchTip Extension
 =========================
 
 [![PyPI](https://img.shields.io/pypi/v/aprsd-glitchtip-extension.svg)](https://pypi.org/project/aprsd-glitchtip-extension/)
@@ -22,11 +22,33 @@ APRSD GlitchTip Extension
 
 # Features
 
--   TODO
+- Initializes the Sentry SDK when APRSD imports the extension entry point.
+- Sends APRSD `ERROR` and `EXCEPTION` log records to GlitchTip.
+- Captures uncaught main-thread and background-thread exceptions.
+- Supports deployment environment and release metadata.
 
 # Requirements
 
--   TODO
+- APRSD 4.0 or newer.
+- A GlitchTip project DSN.
+
+# Configuration
+
+Install the extension into the same environment as APRSD, then enable the
+`glitchtip` entry point by installing the package. Configure the DSN through an
+environment variable before starting APRSD:
+
+```shell
+export APRSD_GLITCHTIP_DSN='https://public-key@glitchtip.example/7'
+export APRSD_GLITCHTIP_ENABLED=true
+export SENTRY_ENVIRONMENT=production
+export SENTRY_RELEASE='aprsd@4.2.4'
+export APRSD_GLITCHTIP_TRACES_SAMPLE_RATE=0.01
+```
+
+`GLITCHTIP_DSN` and `SENTRY_DSN` are accepted as DSN fallbacks. If no DSN is
+configured, the extension logs that instrumentation is disabled and APRSD
+continues starting.
 
 # Installation
 
