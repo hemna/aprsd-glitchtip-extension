@@ -6,7 +6,7 @@ import time
 
 import aprsd
 import click
-from aprsd import cli_helper, packets
+from aprsd import cli_helper, exception, packets
 from aprsd import threads as aprsd_threads
 from aprsd.client.client import APRSDClient
 from aprsd.threads import keepalive
@@ -64,22 +64,18 @@ def glitchtip(ctx):
     # Dump all the config options now.
     CONF.log_opt_values(LOG, logging.DEBUG)
 
-    # Make sure we have 1 client transport enabled
-    if not APRSDClient().is_enabled():
-        LOG.error("No Clients are enabled in config.")
-        sys.exit(-1)
-
-    if not APRSDClient().is_configured():
-        LOG.error("APRS client is not properly configured in config file.")
-        sys.exit(-1)
-
-    # Creates the client object
+    # Creating the client fails when no transport is enabled or configured.
     LOG.info("Creating client connection")
-    aprs_client = APRSDClient()
+    try:
+        aprs_client = APRSDClient()
+    except (ValueError, exception.MissingConfigOptionException) as ex:
+        LOG.error(f"Unable to create APRS client: {ex}")
+        sys.exit(-1)
+
     LOG.info(aprs_client)
-    if not aprs_client.login_success:
+    if not aprs_client.login_success():
         # We failed to login, will just quit!
-        msg = f"Login Failure: {aprs_client.login_failure}"
+        msg = f"Login Failure: {aprs_client.login_failure()}"
         LOG.error(msg)
         print(msg)
         sys.exit(-1)

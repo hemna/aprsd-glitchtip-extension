@@ -23,7 +23,7 @@ Features
 Requirements
 ------------
 
-- APRSD 4.0 or newer in the runtime environment.
+- APRSD 4.2 or newer in the runtime environment.
 - Python 3.11 or newer.
 - A GlitchTip project DSN.
 
